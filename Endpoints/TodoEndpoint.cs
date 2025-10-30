@@ -5,11 +5,11 @@ public static class TodoEndpoints
 {
     public static RouteGroupBuilder MapTodoEndpoint(this RouteGroupBuilder group)
     {
-        group.MapGet("/", async (TodoDb db) => await db.Todos.ToListAsync());
-        group.MapGet("/complete", async (TodoDb db) => await db.Todos.Where(t => t.IsComplete).ToListAsync());
-        group.MapGet("/{id}", async (int id, TodoDb db) => await db.Todos.FindAsync(id) is Todo todo ? Results.Ok(todo) : Results.NotFound());
+        group.MapGet("/", async (AppDbContext db) => await db.Todos.ToListAsync());
+        group.MapGet("/complete", async (AppDbContext db) => await db.Todos.Where(t => t.IsComplete).ToListAsync());
+        group.MapGet("/{id}", async (int id, AppDbContext db) => await db.Todos.FindAsync(id) is Todo todo ? Results.Ok(todo) : Results.NotFound());
 
-        group.MapPost("/", async (Todo todo, TodoDb db) =>
+        group.MapPost("/", async (Todo todo, AppDbContext db) =>
         {
             var existTodo = await db.Todos.FindAsync(todo.Id);
             if (existTodo is not null)
@@ -31,7 +31,7 @@ public static class TodoEndpoints
             }, statusCode: 201);
         });
 
-        group.MapPut("/{id}", async (int id, Todo inputTodo, TodoDb db) =>
+        group.MapPut("/{id}", async (int id, Todo inputTodo, AppDbContext db) =>
         {
             var todo = await db.Todos.FindAsync(id);
 
@@ -47,7 +47,7 @@ public static class TodoEndpoints
             return Results.NoContent();
         });
 
-        group.MapDelete("/{id}", async (int id, TodoDb db) =>
+        group.MapDelete("/{id}", async (int id, AppDbContext db) =>
         {
             if (await db.Todos.FindAsync(id) is Todo todo)
             {
